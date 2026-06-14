@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyMate AI</title>
+  <style>
+    /* ── Design tokens ── */
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --card:      #22263a;
+      --accent:    #6c63ff;
+      --accent2:   #a78bfa;
+      --text:      #e8e8f0;
+      --muted:     #8888aa;
+      --radius:    14px;
+      --font-body: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      background: var(--surface);
+      border-bottom: 1px solid #2e3150;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header .logo {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
+    header span { color: var(--accent2); }
+
+    /* ── Main layout ── */
+    main {
+      width: 100%;
+      max-width: 860px;
+      padding: 28px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Mode tabs ── */
+    .modes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 8px 18px;
+      border: 2px solid #2e3150;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.18s;
+    }
+    .mode-btn:hover { border-color: var(--accent); color: var(--text); }
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Input area ── */
+    .input-area {
+      background: var(--card);
+      border: 1px solid #2e3150;
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .input-area label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    textarea {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      resize: none;
+      min-height: 80px;
+    }
+    textarea::placeholder { color: #44475a; }
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mode-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    #askBtn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    #askBtn:hover { opacity: 0.88; }
+    #askBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ── Chat window ── */
+    #chatWindow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bubble {
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-size: 0.93rem;
+      line-height: 1.65;
+      max-width: 100%;
+      animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .bubble.user {
+      background: var(--accent);
+      color: #fff;
+      align-self: flex-end;
+      max-width: 75%;
+    }
+    .bubble.ai {
+      background: var(--card);
+      border: 1px solid #2e3150;
+      white-space: pre-wrap;
+    }
+    .bubble.ai .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .typing {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 20px;
+      background: var(--card);
+      border: 1px solid #2e3150;
+      border-radius: var(--radius);
+      width: fit-content;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      background: var(--accent2);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-7px); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎓</div>
+  <h1>Study<span>Mate</span> AI</h1>
+</header>
+
+<main>
+
+  <!-- Mode selector -->
+  <div class="modes">
+    <button class="mode-btn active" data-mode="explain">💡 Explain</button>
+    <button class="mode-btn" data-mode="quiz">📝 Quiz Me</button>
+    <button class="mode-btn" data-mode="summary">📋 Summary</button>
+    <button class="mode-btn" data-mode="flashcard">🃏 Flashcards</button>
+  </div>
+
+  <!-- Input box -->
+  <div class="input-area">
+    <label>Your Topic or Question</label>
+    <textarea id="userInput" placeholder="e.g. Explain Newton's 3rd Law, or: Photosynthesis process…"></textarea>
+    <div class="input-footer">
+      <span class="mode-hint" id="modeHint">Mode: Explain a concept clearly</span>
+      <button id="askBtn">Ask StudyMate →</button>
+    </div>
+  </div>
+
+  <!-- Chat output -->
+  <div id="chatWindow"></div>
+
+</main>
+
+<script>
+  const BACKEND_URL = 'http://localhost:8080/api/studymate/chat'; // Java backend
+
+  let currentMode = 'explain';
+
+  const modeHints = {
+    explain:   'Mode: Explain a concept clearly with examples',
+    quiz:      'Mode: Generate 3 quiz questions on your topic',
+    summary:   'Mode: Bullet-point summary for quick revision',
+    flashcard: 'Mode: Create 3 study flashcards'
+  };
+
+  // Mode tab switching
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+      document.getElementById('modeHint').textContent = modeHints[currentMode];
+    });
+  });
+
+  // Ask button
+  document.getElementById('askBtn').addEventListener('click', askStudyMate);
+  document.getElementById('userInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) askStudyMate();
+  });
+
+  async function askStudyMate() {
+    const input = document.getElementById('userInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    const chatWindow = document.getElementById('chatWindow');
+    const askBtn = document.getElementById('askBtn');
+
+    // User bubble
+    appendBubble('user', message);
+    input.value = '';
+    askBtn.disabled = true;
+
+    // Typing indicator
+    const typingEl = document.createElement('div');
+    typingEl.className = 'typing';
+    typingEl.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    chatWindow.appendChild(typingEl);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+    try {
+      const res = await fetch(BACKEND_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, mode: currentMode })
+      });
+
+      const data = await res.json();
+      typingEl.remove();
+      appendBubble('ai', data.reply, currentMode);
+
+    } catch (err) {
+      typingEl.remove();
+      appendBubble('ai', '⚠️ Could not reach backend. Make sure Spring Boot is running on port 8080.\n\nError: ' + err.message, 'error');
+    }
+
+    askBtn.disabled = false;
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function appendBubble(type, text, mode) {
+    const chatWindow = document.getElementById('chatWindow');
+    const el = document.createElement('div');
+    el.className = `bubble ${type}`;
+
+    if (type === 'ai') {
+      const modeLabels = { explain: '💡 Explanation', quiz: '📝 Quiz', summary: '📋 Summary', flashcard: '🃏 Flashcards', error: '⚠️ Error' };
+      el.innerHTML = `<span class="badge">${modeLabels[mode] || 'StudyMate'}</span>\n${escapeHtml(text)}`;
+    } else {
+      el.textContent = text;
+    }
+
+    chatWindow.appendChild(el);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+
+</body>
+</html>
